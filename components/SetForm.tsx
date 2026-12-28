@@ -72,20 +72,48 @@ export function SetForm({
       )}
 
       <div className="field">
-        <label htmlFor="description">Description</label>
+        <label htmlFor="tune-search">Add a tune</label>
         <input
-          id="description"
-          name="description"
-          defaultValue={state.values?.description ?? set?.description}
-          placeholder="How we usually open"
+          id="tune-search"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search tunes…"
           autoComplete="off"
+          autoFocus={!set}
+          spellCheck={false}
+          // Enter picks the top result instead of submitting the whole form.
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              if (candidates[0]) add(candidates[0].id);
+            }
+          }}
         />
+        {candidates.length > 0 && (
+          <ul className="picked">
+            {candidates.map((tune) => (
+              <li key={tune.id}>
+                <span className="name">{tune.title}</span>
+                <span className="meta">{tune.type}</span>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => add(tune.id)}
+                  aria-label={`Add ${tune.title}`}
+                >
+                  +
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="field">
         <label id="tunes-label">Tunes in order</label>
         {picked.length === 0 ? (
-          <span className="hint">Nothing added yet — search below.</span>
+          <span className="hint">Nothing added yet — search above.</span>
         ) : (
           <ul className="picked" aria-labelledby="tunes-label">
             {picked.map((id, index) => (
@@ -124,42 +152,14 @@ export function SetForm({
       </div>
 
       <div className="field">
-        <label htmlFor="tune-search">Add a tune</label>
+        <label htmlFor="description">Description</label>
         <input
-          id="tune-search"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search tunes…"
+          id="description"
+          name="description"
+          defaultValue={state.values?.description ?? set?.description}
+          placeholder="How we usually open"
           autoComplete="off"
-          autoFocus={!set}
-          spellCheck={false}
-          // Enter picks the top result instead of submitting the whole form.
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              if (candidates[0]) add(candidates[0].id);
-            }
-          }}
         />
-        {candidates.length > 0 && (
-          <ul className="picked">
-            {candidates.map((tune) => (
-              <li key={tune.id}>
-                <span className="name">{tune.title}</span>
-                <span className="meta">{tune.type}</span>
-                <button
-                  type="button"
-                  className="icon-btn"
-                  onClick={() => add(tune.id)}
-                  aria-label={`Add ${tune.title}`}
-                >
-                  +
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
 
       <div className="field">

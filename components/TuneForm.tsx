@@ -74,6 +74,19 @@ export function TuneForm({
       </div>
 
       <div className="field">
+        <label htmlFor="sheetMusicUrl">Sheet music link</label>
+        <input
+          id="sheetMusicUrl"
+          name="sheetMusicUrl"
+          type="url"
+          defaultValue={state.values?.sheetMusicUrl ?? tune?.sheetMusicUrl}
+          placeholder="https://…"
+          autoComplete="off"
+          spellCheck={false}
+        />
+      </div>
+
+      <div className="field">
         <label htmlFor="alternateTitles">Other titles</label>
         <span className="hint">One per line.</span>
         <textarea
@@ -123,19 +136,6 @@ export function TuneForm({
           defaultValue={state.values?.links ?? (tune ? linksToLines(tune.links) : "")}
           rows={3}
           placeholder="Bothy Band | https://youtube.com/watch?v=…"
-          spellCheck={false}
-        />
-      </div>
-
-      <div className="field">
-        <label htmlFor="sheetMusicUrl">Sheet music link</label>
-        <input
-          id="sheetMusicUrl"
-          name="sheetMusicUrl"
-          type="url"
-          defaultValue={state.values?.sheetMusicUrl ?? tune?.sheetMusicUrl}
-          placeholder="https://…"
-          autoComplete="off"
           spellCheck={false}
         />
       </div>
