@@ -98,6 +98,7 @@ You can also just edit the JSON in your editor and commit — the app picks it u
 | `npm run build` | Production build |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
+| `npm test` | Unit tests (needs [Bun](https://bun.sh)) |
 | `npm run secrets -- "pw"` | Print `EDIT_PASSWORD_HASH` and `SESSION_SECRET` |
 
 ## Layout
@@ -110,6 +111,7 @@ lib/
   data.ts      Reads, validation, caching
   search.ts    Client-side search and sorting
   schema.ts    Zod schemas — the source of truth for the data model
+  export/      PDF export of the whole collection, served at /export
   auth/        Password hashing, session cookie, route guard
   storage/     GitHub adapter + local filesystem adapter
   github/      API client (never reachable from the browser)

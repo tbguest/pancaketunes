@@ -147,6 +147,11 @@ export function Browser({ tunes, sets, initialView, canEdit }: Props) {
           {view === "sets" ? "+ New set" : "+ New tune"}
         </Link>
       )}
+
+      {/* Always the whole collection, whatever the search or filter. */}
+      <a href="/export" download className="btn btn-secondary btn-block">
+        Export all tunes and sets (PDF)
+      </a>
     </div>
   );
 }
