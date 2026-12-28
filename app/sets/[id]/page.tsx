@@ -42,9 +42,7 @@ export default async function SetPage({ params }: Params) {
                   <div>
                     <div className="title">{tune.title}</div>
                     <div className="meta">
-                      {[tune.type, tune.key, tune.status === "backlog" && "backlog"]
-                        .filter(Boolean)
-                        .join(" · ")}
+                      {[tune.type, tune.key].filter(Boolean).join(" · ")}
                     </div>
                   </div>
                 </Link>
