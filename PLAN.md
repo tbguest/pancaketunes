@@ -224,14 +224,14 @@ conflict detection for free (§10).
 cold cache; writes are one per save. Not a consideration at this scale.
 
 **Caching** — a module-level snapshot with a 60s TTL, invalidated immediately on
-write. A warm Vercel instance serves browsing entirely from memory.
+write. A warm Vercel instance serves signed-out browsing entirely from memory.
 
-> **Known limit:** the cache is per-instance. If Vercel routes a write and a
-> subsequent read to different instances, the read can be up to 60s stale, and
-> an edit started from a stale page will be rejected as a conflict — which is the
-> correct, safe outcome, and the message says to refresh. Acceptable for a
-> handful of users in one room; if it ever grates, drop the TTL or move to
-> `revalidateTag`.
+Signed-in users bypass the snapshot. It is per-instance, so when Vercel routed a
+write and the next read to different instances, editors saw false conflicts and
+404s for tunes they had just added. The cost is one GitHub request per page view
+while signed in.
+
+> **Known limit:** signed-out visitors can still see data up to 60s old.
 
 **Local development** — with no `GITHUB_*` set, `lib/storage/local.ts` reads and
 writes `./data` on disk, computing real git blob shas so conflict behaviour is
@@ -342,7 +342,7 @@ Sign in ─▶ Edit ─▶ Form (carries id + sha) ─▶ Server Action
                                 │ ok
                             PUT with sha
                                 ├─ ok ─▶ commit ─▶ invalidate ─▶ redirect
-                                └─ 409/422 ─▶ "changed by someone else, refresh"
+                                └─ sha conflict ─▶ "changed by someone else, refresh"
 ```
 
 **Concurrency.** Every edit form carries the file's git sha. GitHub's Contents
@@ -378,7 +378,9 @@ one-handed on a phone.
 | Not signed in | Page redirects to login; action refuses regardless |
 | Stale edit | Conflict message; typing preserved |
 | Duplicate id on create | "Something with that id already exists" |
-| GitHub down / rate limited | `app/error.tsx` with a retry button |
+| GitHub down / rate limited while reading | `app/error.tsx` with a reload button |
+| GitHub rejects a save | Message names the cause (token, limits, branch rule); typing preserved |
+| Save from a tab older than the deployment | `app/error.tsx` says the page is out of date |
 | Missing `SESSION_SECRET` | Explicit startup error naming the fix |
 | Missing `EDIT_PASSWORD_HASH` | Login says so instead of failing opaquely |
 | Unknown tune or set id | `not-found.tsx` |

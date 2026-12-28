@@ -4,7 +4,7 @@ import { createGitHubAdapter } from "./github";
 import { createLocalAdapter } from "./local";
 import type { StorageAdapter } from "./types";
 
-export { ConflictError } from "../github/client";
+export { ConflictError, GitHubError } from "../github/client";
 export type { Collection, RawFile, StorageAdapter } from "./types";
 
 let adapter: StorageAdapter | undefined;

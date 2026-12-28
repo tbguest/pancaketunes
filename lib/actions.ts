@@ -6,7 +6,7 @@ import { requireSession, UnauthorizedError } from "./auth/session";
 import { getDataset, invalidateData } from "./data";
 import { linesToArray, linesToLinks, tagsToArray } from "./form";
 import { formatZodError, setSchema, tuneSchema } from "./schema";
-import { ConflictError, getStorage } from "./storage";
+import { ConflictError, getStorage, GitHubError } from "./storage";
 import { slugify, uniqueSlug } from "./slug";
 import { TUNE_TYPES, type TuneType } from "./types";
 
@@ -48,6 +48,11 @@ function serialise(record: Record<string, unknown>): string {
 function describe(error: unknown): string {
   if (error instanceof UnauthorizedError) return error.message;
   if (error instanceof ConflictError) return error.message;
+  if (error instanceof GitHubError) {
+    // The form only shows the friendly version, so keep the specifics in the logs.
+    console.error(error);
+    return error.userMessage;
+  }
   if (error instanceof Error) return error.message;
   return "Something went wrong. Please try again.";
 }

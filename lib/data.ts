@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { isSignedIn } from "./auth/session";
 import { setSchema, tuneSchema } from "./schema";
 import { collationKey } from "./search";
 import { getStorage } from "./storage";
@@ -12,7 +13,10 @@ import type { ResolvedSet, Stored, Tune, TuneSet } from "./types";
  *  1. `cache()` dedupes reads within a single render pass.
  *  2. A module-level TTL cache survives across requests in a warm serverless
  *     instance, so a browsing session costs roughly one GitHub call per minute.
- *     Mutations call `invalidateData()` so the editor always sees its own write.
+ *
+ * Signed-in users skip the second level. It is per-instance, so a write handled
+ * by one instance leaves the others stale: the editor could be handed an old sha
+ * (a false conflict) or a 404 for the tune they just added.
  */
 
 const TTL_MS = 60_000;
@@ -62,8 +66,9 @@ function parseCollection<T>(
 }
 
 async function loadDataset(): Promise<Dataset> {
+  const signedIn = await isSignedIn();
   const now = Date.now();
-  if (snapshot && snapshot.expiresAt > now) return snapshot.data;
+  if (!signedIn && snapshot && snapshot.expiresAt > now) return snapshot.data;
 
   const raw = await getStorage().readAll();
   const problems: string[] = [];

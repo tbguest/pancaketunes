@@ -29,7 +29,7 @@ so you can develop offline and review changes with `git diff`.
    (Settings → Developer settings → Personal access tokens → Fine-grained):
    - Repository access: **only this repository**
    - Permissions: **Contents → Read and write**
-3. Import the repo on Vercel and set four environment variables:
+3. Import the repo on Vercel and set five environment variables:
 
    | Variable | Value |
    | --- | --- |
@@ -37,13 +37,15 @@ so you can develop offline and review changes with `git diff`.
    | `SESSION_SECRET` | from `npm run secrets` |
    | `GITHUB_TOKEN` | the token from step 2 |
    | `GITHUB_REPOSITORY` | `your-username/pancaketunes` |
+   | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | from `openssl rand -base64 32` |
+
+   The last one must stay the same between deploys. Without it Next.js picks a
+   new key from time to time, and saving fails in any tab opened before that.
 
 4. Deploy. Everything fits inside the free tier.
 
-Each edit becomes a commit, which triggers a Vercel redeploy. That is harmless
-but noisy — to stop it, add a `vercel.json` with an
-[ignored build step](https://vercel.com/docs/projects/overview#ignored-build-step)
-that skips builds when only `data/**` changed.
+Each edit becomes a commit. `vercel.json` skips the redeploy when only `data/`
+changed, since the live site reads its data from GitHub.
 
 ## How it works
 
@@ -53,7 +55,8 @@ Browser ──▶ Server Component / Server Action ──▶ GitHub API
 ```
 
 - **Reads** — one GraphQL query fetches every tune and set file at once, so a
-  file-per-tune layout costs a single request. Cached in memory for 60s.
+  file-per-tune layout costs a single request. Cached in memory for 60s, except
+  when you're signed in, so editors always see the latest version.
 - **Writes** — the Contents API commits one file per edit, passing the file's
   git sha. If someone else saved first, GitHub rejects it and the app asks you
   to refresh instead of overwriting their work.
