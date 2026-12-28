@@ -6,6 +6,7 @@ import { requireSession, UnauthorizedError } from "./auth/session";
 import { getDataset, invalidateData } from "./data";
 import { linesToArray, linesToLinks, tagsToArray } from "./form";
 import { formatZodError, setSchema, tuneSchema } from "./schema";
+import { setName } from "./set-name";
 import { ConflictError, getStorage, GitHubError } from "./storage";
 import { slugify, uniqueSlug } from "./slug";
 import { TUNE_TYPES, type TuneType } from "./types";
@@ -179,14 +180,17 @@ export async function deleteTune(_prev: FormState, formData: FormData): Promise<
 // ----------------------------------------------------------------- sets
 
 function parseSetForm(formData: FormData) {
+  // The set editor submits the ordered tune list as one hidden comma-separated field.
+  const tuneIds = String(formData.get("tuneIds") ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  // The name and id both come from the tunes, so an empty set would have neither.
+  if (tuneIds.length === 0) throw new Error("Add at least one tune to the set.");
+
   return {
-    name: String(formData.get("name") ?? "").trim(),
     description: String(formData.get("description") ?? ""),
-    // The set editor submits the ordered tune list as one hidden comma-separated field.
-    tuneIds: String(formData.get("tuneIds") ?? "")
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean),
+    tuneIds,
     notes: String(formData.get("notes") ?? ""),
     tags: tagsToArray(formData.get("tags")),
   };
@@ -197,8 +201,9 @@ export async function createSet(_prev: FormState, formData: FormData): Promise<F
     await requireSession();
 
     const input = parseSetForm(formData);
-    const { sets } = await getDataset();
-    const id = uniqueSlug(slugify(input.name), new Set(sets.map((set) => set.id)));
+    const { sets, tunes } = await getDataset();
+    const name = setName(input.tuneIds, tunes);
+    const id = uniqueSlug(slugify(name), new Set(sets.map((set) => set.id)));
     const now = new Date().toISOString();
 
     const parsed = setSchema.safeParse({ ...input, id, createdAt: now, updatedAt: now });
@@ -209,7 +214,7 @@ export async function createSet(_prev: FormState, formData: FormData): Promise<F
       id,
       serialise(parsed.data),
       undefined,
-      `Add set: ${parsed.data.name}`,
+      `Add set: ${name}`,
     );
 
     refreshRoutes();
@@ -223,7 +228,7 @@ export async function updateSet(_prev: FormState, formData: FormData): Promise<F
 
     const id = String(formData.get("id") ?? "");
     const sha = String(formData.get("sha") ?? "");
-    const { sets } = await getDataset();
+    const { sets, tunes } = await getDataset();
     const existing = sets.find((set) => set.id === id);
     if (!existing) throw new Error("That set no longer exists.");
 
@@ -241,7 +246,7 @@ export async function updateSet(_prev: FormState, formData: FormData): Promise<F
       id,
       serialise(parsed.data),
       sha,
-      `Update set: ${parsed.data.name}`,
+      `Update set: ${setName(parsed.data.tuneIds, tunes)}`,
     );
 
     refreshRoutes();

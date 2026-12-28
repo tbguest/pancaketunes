@@ -47,9 +47,9 @@ export type Tune = {
   updatedAt: string;
 };
 
-export type TuneSet = {
+/** A set as persisted. It has no name of its own — see `TuneSet`. */
+export type SetRecord = {
   id: string;
-  name: string;
   description?: string;
   tuneIds: string[];
   notes?: string;
@@ -57,6 +57,9 @@ export type TuneSet = {
   createdAt: string;
   updatedAt: string;
 };
+
+/** A set as loaded, with the name derived from its tunes (see lib/set-name). */
+export type TuneSet = SetRecord & { name: string };
 
 /** A record as loaded from storage, carrying its git blob sha. */
 export type Stored<T> = T & { _sha: string };

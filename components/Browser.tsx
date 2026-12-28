@@ -33,7 +33,7 @@ export function Browser({ tunes, sets, initialView, canEdit }: Props) {
   const deferredQuery = useDeferredValue(query);
 
   const tuneIndex = useMemo(() => indexTunes(tunes), [tunes]);
-  const setIndex = useMemo(() => indexSets(sets, tunes), [sets, tunes]);
+  const setIndex = useMemo(() => indexSets(sets), [sets]);
 
   const matchedTunes = useMemo(() => {
     const found = search(tuneIndex, deferredQuery);
@@ -134,7 +134,7 @@ export function Browser({ tunes, sets, initialView, canEdit }: Props) {
       </div>
 
       {view === "sets" ? (
-        <SetList sets={matchedSets} tunes={tunes} empty={sets.length === 0} />
+        <SetList sets={matchedSets} empty={sets.length === 0} />
       ) : (
         <TuneList tunes={matchedTunes} empty={tunes.length === 0} />
       )}
@@ -173,9 +173,7 @@ function TuneList({ tunes, empty }: { tunes: Tune[]; empty: boolean }) {
   );
 }
 
-function SetList({ sets, tunes, empty }: { sets: TuneSet[]; tunes: Tune[]; empty: boolean }) {
-  const titlesById = useMemo(() => new Map(tunes.map((tune) => [tune.id, tune.title])), [tunes]);
-
+function SetList({ sets, empty }: { sets: TuneSet[]; empty: boolean }) {
   if (empty) return <p className="empty">No sets yet. Sign in to build one.</p>;
   if (sets.length === 0) return <p className="empty">No sets match.</p>;
 
@@ -185,9 +183,7 @@ function SetList({ sets, tunes, empty }: { sets: TuneSet[]; tunes: Tune[]; empty
         <li key={set.id}>
           <Link href={`/sets/${set.id}`} className="item">
             <div className="title">{set.name}</div>
-            <div className="meta">
-              {set.tuneIds.map((id) => titlesById.get(id) ?? "?").join(" → ") || "Empty set"}
-            </div>
+            {set.description && <div className="meta">{set.description}</div>}
           </Link>
         </li>
       ))}

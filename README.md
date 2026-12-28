@@ -73,7 +73,7 @@ roadmap for the nice-to-haves (session mode, favourites, ABC rendering, PWA).
 ```
 data/
   tunes/cooleys.json          # id = filename
-  sets/pancake-openers.json   # references tunes by id
+  sets/cooleys-the-kesh.json  # references tunes by id
 ```
 
 The filename is the id, and ids never change — renaming a tune won't break the
@@ -81,9 +81,12 @@ sets that use it. Files are validated on read (`lib/schema.ts`); anything
 malformed is skipped and reported at the top of the home page rather than
 crashing the site.
 
-There are two kinds of record: tunes, and sets made of tunes. Some older tune
-files still carry a `status` field from when there was a separate backlog; it is
-ignored on read and dropped the next time the tune is saved.
+There are two kinds of record: tunes, and sets made of tunes. Sets have no name
+of their own; they are called after their tunes, in order.
+
+Some older files carry fields that are no longer used: `status` on tunes, from
+when there was a separate backlog, and `name` on sets. They are ignored on read
+and dropped the next time the record is saved.
 
 You can also just edit the JSON in your editor and commit — the app picks it up.
 

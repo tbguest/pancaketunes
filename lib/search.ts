@@ -54,19 +54,12 @@ export function indexTunes(tunes: Tune[]): Searchable<Tune>[] {
 }
 
 /**
- * Sets are searchable by the titles of the tunes they contain, so "cooleys"
- * finds the set that opens with it.
+ * A set's name is made of its tunes' titles, so "cooleys" finds the sets that
+ * contain it and puts the one that opens with it first.
  */
-export function indexSets(sets: TuneSet[], tunes: Tune[]): Searchable<TuneSet>[] {
-  const titlesById = new Map(tunes.map((tune) => [tune.id, tune.title]));
+export function indexSets(sets: TuneSet[]): Searchable<TuneSet>[] {
   return sets.map((set) =>
-    indexed(set, set.name, [
-      set.name,
-      set.description,
-      set.notes,
-      ...set.tags,
-      ...set.tuneIds.map((id) => titlesById.get(id) ?? ""),
-    ]),
+    indexed(set, set.name, [set.name, set.description, set.notes, ...set.tags]),
   );
 }
 

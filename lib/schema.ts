@@ -50,7 +50,6 @@ export const tuneSchema = z.object({
 
 export const setSchema = z.object({
   id: idSchema,
-  name: z.string().trim().min(1, "A set needs a name"),
   description: optionalText,
   tuneIds: z.array(idSchema).default([]),
   notes: optionalText,

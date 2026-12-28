@@ -9,8 +9,8 @@ export function slugify(input: string): string {
     .toLowerCase()
     .replace(/['’]/g, "") // Cooley's -> cooleys
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+    .slice(0, 80)
+    .replace(/^-+|-+$/g, ""); // after the slice, which can end on a dash
 }
 
 /** Appends -2, -3, ... until the slug is free. */

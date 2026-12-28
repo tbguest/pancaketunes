@@ -72,18 +72,6 @@ export function SetForm({
       )}
 
       <div className="field">
-        <label htmlFor="name">Set name</label>
-        <input
-          id="name"
-          name="name"
-          defaultValue={state.values?.name ?? set?.name}
-          required
-          autoComplete="off"
-          autoFocus={!set}
-        />
-      </div>
-
-      <div className="field">
         <label htmlFor="description">Description</label>
         <input
           id="description"
@@ -144,6 +132,7 @@ export function SetForm({
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search tunes…"
           autoComplete="off"
+          autoFocus={!set}
           spellCheck={false}
           // Enter picks the top result instead of submitting the whole form.
           onKeyDown={(event) => {

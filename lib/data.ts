@@ -3,9 +3,10 @@ import { cache } from "react";
 import { isSignedIn } from "./auth/session";
 import { setSchema, tuneSchema } from "./schema";
 import { collationKey } from "./search";
+import { setName } from "./set-name";
 import { getStorage } from "./storage";
 import type { RawFile } from "./storage";
-import type { ResolvedSet, Stored, Tune, TuneSet } from "./types";
+import type { ResolvedSet, SetRecord, Stored, Tune, TuneSet } from "./types";
 
 /**
  * Read layer. Two levels of caching:
@@ -74,7 +75,12 @@ async function loadDataset(): Promise<Dataset> {
   const problems: string[] = [];
 
   const tunes = parseCollection<Tune>(raw.tunes, tuneSchema, "tunes", problems);
-  const sets = parseCollection<TuneSet>(raw.sets, setSchema, "sets", problems);
+  const sets: Stored<TuneSet>[] = parseCollection<SetRecord>(
+    raw.sets,
+    setSchema,
+    "sets",
+    problems,
+  ).map((set) => ({ ...set, name: setName(set.tuneIds, tunes) }));
 
   tunes.sort((a, b) => collationKey(a.title).localeCompare(collationKey(b.title)));
   sets.sort((a, b) => collationKey(a.name).localeCompare(collationKey(b.name)));

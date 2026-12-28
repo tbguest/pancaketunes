@@ -86,6 +86,7 @@ lib/
   actions.ts   Server Actions — the only write path
   search.ts    client-side search, ranking, collation
   slug.ts      id generation
+  set-name.ts  set names, derived from tune titles
   form.ts      form-field <-> data conversions
   auth/        password.ts · session.ts · actions.ts · guard.ts
   storage/     index.ts · github.ts · local.ts · types.ts
@@ -120,9 +121,8 @@ type Tune = {
   updatedAt: string;
 };
 
-type TuneSet = {
+type SetRecord = {
   id: string;
-  name: string;
   description?: string;
   tuneIds: string[];         // ordered; duplicates allowed
   notes?: string;
@@ -142,6 +142,10 @@ Decisions worth naming:
 - **Sets reference tunes by id**, never by copy. A tune's details live in one
   place. Duplicate ids in a set are allowed on purpose — returning to the first
   tune at the end of a set is normal.
+- **Set names are derived, not stored.** A set is called after its tunes, in
+  order (`Swallowtail / Road to Lisdoonvarna`). `lib/data.ts` attaches the name
+  on read, so it follows tune renames and reordering. The id is still frozen at
+  creation. A set needs at least one tune to be saved.
 - **`key` is free text.** Sessions say "Ador", "A dorian" and "Amaj" and mean
   it; an enum would fight its users.
 - **Extending the schema** means adding an optional field with a default to
@@ -318,8 +322,8 @@ Entirely client-side (`lib/search.ts`), against data already in the page:
 1. **Normalise** — lowercase, strip accents and punctuation, so `Sí Beag` matches
    `si beag` and `Cooley's` matches `cooleys`.
 2. **Index** — one haystack string per record. Tunes include titles, alternate
-   titles, type, key, composer, notes and tags. **Sets also include the titles of
-   the tunes they contain**, so "drowsy" finds *The Usual Reels*.
+   titles, type, key, composer, notes and tags. **Sets are named after the
+   tunes they contain**, so "drowsy" finds every set with *Drowsy Maggie* in it.
 3. **Match** — every whitespace-separated token must appear (AND).
 4. **Rank** — title prefix match, then title substring, then the rest. Typing
    `kes` puts *The Kesh* first.
